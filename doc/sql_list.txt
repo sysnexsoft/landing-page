@@ -1,0 +1,65 @@
+-- ============================
+-- 23-05-2026
+-- ============================
+ALTER TABLE `orders` ADD `ads_source` TEXT NULL DEFAULT NULL AFTER `source`;
+ALTER TABLE `orders` CHANGE `ads_source` `ads_source` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL;
+ALTER TABLE `orders` ADD `ads_details` TEXT NULL DEFAULT NULL AFTER `ads_source`;
+
+-- ============================
+-- 21-05-2026
+-- ============================
+ALTER TABLE `web_settings` CHANGE `website_phone3` `website_whatsapp` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL;
+
+
+-- ============================
+-- 20-05-2026
+-- ============================
+ALTER TABLE `order_products` CHANGE `attributes` `variants` JSON NULL DEFAULT NULL;
+ALTER TABLE `products` ADD `unit_name` VARCHAR(100) NULL DEFAULT NULL AFTER `stock`;
+
+
+
+-- ============================
+-- 10-05-2026
+-- ============================
+CREATE TABLE landing_categories (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    status TINYINT(1) DEFAULT 1,       -- 1 = active, 0 = inactive
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL
+);
+
+
+CREATE TABLE landing_themes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    category_id BIGINT UNSIGNED NOT NULL,
+    image VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+
+    CONSTRAINT fk_theme_category
+        FOREIGN KEY (category_id) REFERENCES landing_categories(id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE landing_pages (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    content JSON NULL,
+    style JSON NULL,
+    theme_id BIGINT UNSIGNED NOT NULL,
+    product_ids JSON NULL,   -- store comma-separated product IDs or JSON array
+    status TINYINT(1) DEFAULT 1,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+
+    CONSTRAINT fk_page_theme
+        FOREIGN KEY (theme_id) REFERENCES landing_themes(id)
+        ON DELETE CASCADE
+);
